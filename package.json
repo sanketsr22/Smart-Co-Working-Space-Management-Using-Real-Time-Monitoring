@@ -1,0 +1,17 @@
+{
+  "name": "workatlas-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Co-Working Space Web Platform (Next.js + React + Tailwind CSS + Express.js + PostgreSQL + JWT/OAuth)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "db:seed": "npm --prefix server run db:seed",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

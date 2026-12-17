@@ -1,0 +1,21 @@
+# Dependencies (root, client, server)
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+
+# Local environment secrets (keep *.env.example tracked)
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db

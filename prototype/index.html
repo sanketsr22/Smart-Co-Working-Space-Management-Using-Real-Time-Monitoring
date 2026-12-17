@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkAtlas — Co-Working Space Discovery, Smart Matching & Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="WorkAtlas Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="9" height="9" rx="2" fill="currentColor" />
+            <rect x="13" y="2" width="9" height="5" rx="1.5" fill="currentColor" opacity="0.45" />
+            <rect x="13" y="9" width="9" height="13" rx="2" fill="#C85A32" />
+            <rect x="2" y="13" width="9" height="9" rx="2" fill="currentColor" opacity="0.7" />
+          </svg>
+        </span>
+        <span class="brand-text">Work<strong>Atlas</strong></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" data-segment="all">All Spaces</button>
+        <button type="button" class="nav-link" data-segment="individual">Individuals</button>
+        <button type="button" class="nav-link" data-segment="startup">Startups</button>
+        <button type="button" class="nav-link" data-segment="enterprise">Enterprises</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="openSmartMatchBtn" class="btn btn-accent">
+          <span aria-hidden="true">✦</span> Smart Match
+        </button>
+        <button type="button" id="openBookingsBtn" class="btn btn-outline">
+          My Bookings <span id="bookingsCountBadge" class="pill-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero & Quick Discovery Bar -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Centralized Co-Working Discovery &amp; Booking</span>
+          <h1>Find the exact workspace your team needs—matched in seconds.</h1>
+          <p class="hero-subtitle">
+            Discover, evaluate, and book vetted co-working spaces for solo builders, growing startups, and enterprise teams. Filter by headcount, square footage, amenities, budget, and location—or let Smart Match score the best fits.
+          </p>
+
+          <div class="quick-search-bar" role="search" aria-label="Quick workspace search">
+            <div class="qs-field">
+              <label for="heroSearchInput">Location or Space</label>
+              <input id="heroSearchInput" type="text" placeholder="e.g., Bengaluru, BKC, HITEC City..." />
+            </div>
+            <div class="qs-field">
+              <label for="heroPersonsInput">Team Size (Persons)</label>
+              <input id="heroPersonsInput" type="number" min="1" max="150" placeholder="e.g., 12" />
+            </div>
+            <div class="qs-field">
+              <label for="heroBudgetInput">Max Monthly Budget (₹)</label>
+              <input id="heroBudgetInput" type="number" min="5000" step="1000" placeholder="e.g., 95000" />
+            </div>
+            <button type="button" id="heroMatchBtn" class="btn btn-primary">Find Spaces</button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-chip"><strong>14</strong> Curated Workspaces</div>
+            <div class="stat-chip"><strong>1 – 120</strong> Person Capacities</div>
+            <div class="stat-chip"><strong>120 – 8,500</strong> Sq Ft Suites</div>
+            <div class="stat-chip"><strong>Instant</strong> Booking &amp; Tours</div>
+          </div>
+        </div>
+
+        <!-- Smart Match Callout Card -->
+        <aside class="hero-match-card" aria-label="Smart Match summary">
+          <div class="hmc-header">
+            <span class="badge badge-smart">✦ Smart Match Engine</span>
+            <span id="matchStatusLabel" class="hmc-status">Ready to personalize</span>
+          </div>
+          <h2>Not sure which space fits best?</h2>
+          <p>
+            Tell us your headcount, target square footage, budget ceiling, location preference, and must-have amenities. We rank spaces from 0–100% with transparent trade-offs.
+          </p>
+          <div id="activeMatchProfileSummary" class="match-profile-pills hidden"></div>
+          <div class="hmc-actions">
+            <button type="button" id="heroOpenWizardBtn" class="btn btn-accent btn-full">
+              Launch Smart Match Wizard
+            </button>
+            <button type="button" id="clearMatchBtn" class="btn btn-ghost btn-full hidden">
+              Clear Smart Match Ranking
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Main Catalog Workspace: Filters + Results -->
+    <section class="catalog-section">
+      <div class="container catalog-layout">
+        <!-- Sidebar Filters -->
+        <aside class="filters-panel" aria-label="Workspace filters">
+          <div class="filters-header">
+            <h2>Filters</h2>
+            <button type="button" id="resetFiltersBtn" class="btn-link">Reset all</button>
+          </div>
+
+          <!-- Audience / Space Type -->
+          <div class="filter-group">
+            <label class="filter-label" for="filterSegment">Workspace Tier</label>
+            <select id="filterSegment" class="input-select">
+              <option value="all">All Tiers (Solo, Startup, Enterprise)</option>
+              <option value="individual">Individuals &amp; Freelancers</option>
+              <option value="startup">Startups &amp; Scaling Teams</option>
+              <option value="enterprise">Enterprise Suites &amp; Floors</option>
+            </select>
+          </div>
+
+          <!-- Location -->
+          <div class="filter-group">
+            <label class="filter-label" for="filterLocation">Location / District</label>
+            <select id="filterLocation" class="input-select">
+              <option value="all">All Indian Locations</option>
+              <option value="Koramangala Tech Hub, Bengaluru">Koramangala Tech Hub, Bengaluru</option>
+              <option value="Indiranagar 100ft Rd, Bengaluru">Indiranagar 100ft Rd, Bengaluru</option>
+              <option value="Bandra-Kurla Complex (BKC), Mumbai">Bandra-Kurla Complex (BKC), Mumbai</option>
+              <option value="Lower Parel Business District, Mumbai">Lower Parel Business District, Mumbai</option>
+              <option value="Cyber Hub, Gurugram (Delhi NCR)">Cyber Hub, Gurugram (Delhi NCR)</option>
+              <option value="Connaught Place, New Delhi">Connaught Place, New Delhi</option>
+              <option value="HITEC City, Hyderabad">HITEC City, Hyderabad</option>
+              <option value="Baner IT Park, Pune">Baner IT Park, Pune</option>
+            </select>
+          </div>
+
+          <!-- Number of Persons -->
+          <div class="filter-group">
+            <div class="filter-label-row">
+              <label class="filter-label" for="filterPersons">Number of Persons</label>
+              <span id="filterPersonsValue" class="filter-value">Any</span>
+            </div>
+            <input id="filterPersons" type="range" min="0" max="100" step="1" value="0" />
+            <div class="range-scale"><span>Any</span><span>25</span><span>50</span><span>100+</span></div>
+          </div>
+
+          <!-- Area Size (sq ft) -->
+          <div class="filter-group">
+            <div class="filter-label-row">
+              <label class="filter-label" for="filterMinArea">Min Area Size (sq ft)</label>
+              <span id="filterAreaValue" class="filter-value">Any</span>
+            </div>
+            <input id="filterMinArea" type="range" min="0" max="6000" step="100" value="0" />
+            <div class="range-scale"><span>Any</span><span>1,500</span><span>3,500</span><span>6,000+</span></div>
+          </div>
+
+          <!-- Budget -->
+          <div class="filter-group">
+            <div class="filter-label-row">
+              <label class="filter-label" for="filterMaxBudget">Max Monthly Budget</label>
+              <span id="filterBudgetValue" class="filter-value">Any</span>
+            </div>
+            <input id="filterMaxBudget" type="range" min="5000" max="700000" step="5000" value="700000" />
+            <div class="range-scale"><span>₹5k</span><span>₹1.5L</span><span>₹4L</span><span>₹7L+</span></div>
+          </div>
+
+          <!-- Amenities -->
+          <div class="filter-group">
+            <span class="filter-label">Amenities</span>
+            <div id="amenityCheckboxes" class="amenity-checklist"></div>
+          </div>
+        </aside>
+
+        <!-- Results Column -->
+        <div class="results-column">
+          <!-- Toolbar -->
+          <div class="results-toolbar">
+            <div class="results-summary">
+              <strong id="resultsCount">0</strong> spaces matching your criteria
+              <span id="activeFilterChips" class="active-chips"></span>
+            </div>
+            <div class="toolbar-controls">
+              <label for="sortSelect" class="sr-only">Sort workspaces</label>
+              <select id="sortSelect" class="input-select input-select-sm">
+                <option value="recommended">Sort: Smart Match / Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="area-desc">Area Size: Largest First</option>
+                <option value="capacity-desc">Capacity: Most Persons</option>
+                <option value="rating-desc">Highest Rated</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Space Cards Grid -->
+          <div id="spacesGrid" class="spaces-grid" aria-live="polite"></div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="empty-state hidden">
+            <h3>No spaces match all active filters</h3>
+            <p>Try relaxing your budget ceiling, lowering minimum square footage, or using Smart Match to see the closest trade-offs.</p>
+            <div class="empty-actions">
+              <button type="button" id="emptyResetBtn" class="btn btn-outline">Reset Filters</button>
+              <button type="button" id="emptySmartMatchBtn" class="btn btn-accent">Find Closest Matches</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Comparison Bar -->
+  <div id="compareBar" class="compare-bar hidden" role="region" aria-label="Space comparison tray">
+    <div class="container compare-bar-inner">
+      <div class="compare-bar-info">
+        <strong>Compare Spaces (<span id="compareCount">0</span>/3)</strong>
+        <div id="comparePills" class="compare-pills"></div>
+      </div>
+      <div class="compare-bar-actions">
+        <button type="button" id="clearCompareBtn" class="btn btn-ghost btn-sm">Clear</button>
+        <button type="button" id="openCompareModalBtn" class="btn btn-primary btn-sm">Compare Side-by-Side</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Match Wizard Modal -->
+  <div id="smartMatchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="smartMatchTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-smart">✦ Smart Match Engine</span>
+          <h2 id="smartMatchTitle">Tell us your workspace requirements</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="smartMatchModal" aria-label="Close modal">✕</button>
+      </div>
+      <form id="smartMatchForm" class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="smOrgType">Organization Type</label>
+            <select id="smOrgType" class="input-select">
+              <option value="individual">Individual / Freelancer / Remote Pro</option>
+              <option value="startup" selected>Startup / Growing Team</option>
+              <option value="enterprise">Enterprise / Corporate Branch</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="smLocation">Preferred Location</label>
+            <select id="smLocation" class="input-select">
+              <option value="any">Any Indian City / Hub</option>
+              <option value="Koramangala Tech Hub, Bengaluru">Koramangala Tech Hub, Bengaluru</option>
+              <option value="Indiranagar 100ft Rd, Bengaluru">Indiranagar 100ft Rd, Bengaluru</option>
+              <option value="Bandra-Kurla Complex (BKC), Mumbai">Bandra-Kurla Complex (BKC), Mumbai</option>
+              <option value="Lower Parel Business District, Mumbai">Lower Parel Business District, Mumbai</option>
+              <option value="Cyber Hub, Gurugram (Delhi NCR)">Cyber Hub, Gurugram (Delhi NCR)</option>
+              <option value="Connaught Place, New Delhi">Connaught Place, New Delhi</option>
+              <option value="HITEC City, Hyderabad">HITEC City, Hyderabad</option>
+              <option value="Baner IT Park, Pune">Baner IT Park, Pune</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="smPersons">Number of Persons</label>
+            <input id="smPersons" type="number" min="1" max="150" value="10" required />
+            <small class="field-hint">Spaces with comfortable headroom score higher.</small>
+          </div>
+          <div class="form-field">
+            <label for="smArea">Target Area Size (sq ft)</label>
+            <input id="smArea" type="number" min="50" max="10000" step="50" value="1200" required />
+            <small class="field-hint">Typical rule of thumb: 80–125 sq ft per person.</small>
+          </div>
+          <div class="form-field">
+            <label for="smBudget">Monthly Budget Ceiling (₹)</label>
+            <input id="smBudget" type="number" min="5000" max="1000000" step="1000" value="95000" required />
+            <small class="field-hint">Scores reward spaces within or under budget.</small>
+          </div>
+          <div class="form-field">
+            <label for="smWorkStyle">Primary Work Style</label>
+            <select id="smWorkStyle" class="input-select">
+              <option value="any">Balanced / Hybrid</option>
+              <option value="focus">Deep Focus &amp; Quiet Suites</option>
+              <option value="collaborative">Collaborative &amp; Open Studio</option>
+              <option value="executive">Client-Facing &amp; Executive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field mt-16">
+          <label>Must-Have Amenities (Weighted Heavily)</label>
+          <div id="smAmenitiesGrid" class="sm-amenities-grid"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="smartMatchModal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Score &amp; Recommend Spaces</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Space Detail Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <div>
+          <div id="detailBadges" class="detail-badges"></div>
+          <h2 id="detailModalTitle">Space Name</h2>
+          <p id="detailLocationSub" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close" data-close="detailModal" aria-label="Close modal">✕</button>
+      </div>
+      <div id="detailModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <div id="compareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="compareModalTitle">Side-by-Side Space Evaluation</h2>
+          <p class="modal-subtitle">Compare capacity, floor area, cost per person, and included amenities.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="compareModal" aria-label="Close modal">✕</button>
+      </div>
+      <div id="compareModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Booking & Guided Tour Modal -->
+  <div id="bookingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span id="bookingSpaceTierBadge" class="badge badge-tier">Workspace Booking</span>
+          <h2 id="bookingModalTitle">Book Workspace</h2>
+          <p id="bookingSpaceMeta" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close" data-close="bookingModal" aria-label="Close modal">✕</button>
+      </div>
+      <div id="bookingModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- My Bookings Drawer / Modal -->
+  <div id="myBookingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="myBookingsTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="myBookingsTitle">My Bookings &amp; Scheduled Tours</h2>
+          <p class="modal-subtitle">Saved locally in your browser session.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="myBookingsModal" aria-label="Close modal">✕</button>
+      </div>
+      <div id="myBookingsBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>WorkAtlas</strong> — Co-Working Space Discovery, Smart Matching &amp; Booking Platform
+      </div>
+      <div class="footer-meta">Prototype built with interactive filtering, scoring engine, comparison matrix, and booking flow.</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
